@@ -74,6 +74,7 @@ export class MapsService {
     url.searchParams.set('origin', `${origin.lat},${origin.lng}`);
     url.searchParams.set('destination', `${dest.lat},${dest.lng}`);
     url.searchParams.set('mode', travelMode);
+    if (travelMode === 'driving') url.searchParams.set('departure_time', 'now');
     url.searchParams.set('language', 'es');
     url.searchParams.set('units', 'metric');
     url.searchParams.set('key', key);
@@ -101,6 +102,7 @@ export class MapsService {
 
     const route = json.routes[0];
     const leg = route.legs?.[0];
+    const duration = leg?.duration_in_traffic ?? leg?.duration;
     const steps: DirectionsStep[] = (leg?.steps ?? []).map((s: any) => ({
       instruction: stripHtml(s.html_instructions),
       distanceText: s.distance?.text ?? '',
@@ -118,8 +120,8 @@ export class MapsService {
       ok: true,
       distanceText: leg?.distance?.text ?? '',
       distanceMeters: leg?.distance?.value ?? 0,
-      durationText: leg?.duration?.text ?? '',
-      durationSeconds: leg?.duration?.value ?? 0,
+      durationText: duration?.text ?? '',
+      durationSeconds: duration?.value ?? 0,
       overviewPolyline: route.overview_polyline?.points ?? '',
       endAddress: leg?.end_address,
       steps,
